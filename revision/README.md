@@ -6,7 +6,8 @@ and the scripts that draw the figures.
 
 The scripts expect the repository layout, with the datasets extracted at the repository root
 (`traindata/<name>/...`, `testdata/<name>/...`) and the figure data in `revision/data/`.
-Set `NQS_ROOT` to the repository root if you run from elsewhere.
+Both are archived at https://doi.org/10.5281/zenodo.24761646. Set `NQS_ROOT` to the repository root
+(`export NQS_ROOT=$PWD` from there), which the scripts in `opt/` use to find the models and the data.
 
 ## Requirements
 

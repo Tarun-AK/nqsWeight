@@ -9,7 +9,7 @@ at initialisation and after --warm plain-SGD steps.  Injected noise std is then 
 multiple of sigma_mb, in the same units as train.py's --noise (added to each gradient coordinate).
 """
 import argparse, json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.expanduser("~/nqsWeight")
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.environ.get("NQS_ROOT", os.path.expanduser("~/nqsWeight"))
 sys.path[:0] = [REPO, HERE]
 import numpy as np, pandas as pd, jax, jax.numpy as jnp, netket as nk, optax
 from multiTrainer import MultiTrainer

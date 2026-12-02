@@ -17,7 +17,7 @@ import argparse, json, os, pickle, sys, time
 from functools import partial
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.expanduser("~/nqsWeight")
+REPO = os.environ.get("NQS_ROOT", os.path.expanduser("~/nqsWeight"))
 sys.path[:0] = [REPO, HERE]
 
 import numpy as np

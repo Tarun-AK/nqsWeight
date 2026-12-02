@@ -26,7 +26,7 @@ learn. The run can be mixed-sector (the reference trajectory of the proof) or fi
 Output: <out>/lsq_snr.json, per checkpoint step, per-model arrays (models restricted to --ps).
 """
 import argparse, json, os, pickle, sys, time
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.expanduser("~/nqsWeight")
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.environ.get("NQS_ROOT", os.path.expanduser("~/nqsWeight"))
 sys.path[:0] = [REPO, HERE]
 import numpy as np, pandas as pd, jax, jax.numpy as jnp, netket as nk
 from jax.flatten_util import ravel_pytree

@@ -4,7 +4,7 @@ For each line: rebuild the run's model from its config.json, load ckpt_step<step
   kl = mean_x [log p_exact(x) - log q(x)],  kl_se = std / sqrt(n)   over the test rows.
 Self-check: the KL on rows [n_val, n_val + n_eval) (the old report block) must reproduce the kl.jsonl row at that step."""
 import json, os, pickle, sys, time
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.expanduser("~/nqsWeight")
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.environ.get("NQS_ROOT", os.path.expanduser("~/nqsWeight"))
 sys.path[:0] = [REPO, HERE]
 import numpy as np, pandas as pd, jax, jax.numpy as jnp, netket as nk
 jax.config.update("jax_enable_x64", True)

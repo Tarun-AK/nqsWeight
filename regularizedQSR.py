@@ -178,6 +178,7 @@ class QSR(AbstractVariationalDriver):
             batch_sample_replace=self.batch_sample_replace,
         )
 
+        # compute the pos gradient of log p
         _log_val_rot, self._grad_pos = _grad_local_value_rotated(
             state._apply_fun,
             state.parameters,
@@ -186,6 +187,63 @@ class QSR(AbstractVariationalDriver):
             self._batch_data.mels,
             self._batch_data.secs,
         )
+        self.loss_val = np.mean(_log_val_rot)
+        # control variates
+        if self._control_variate_update_freq is not None:
+            # update control variate
+            if self.step_count % self._control_variate_update_freq == 0:
+                if self._chunk_size is not None:
+                    self._control_variate_expectation = jax.tree_util.tree_map(
+                        jnp.zeros_like, self._grad_pos
+                    )
+
+                    for i in range(self.n_chunk):
+                        chunk_data = self.dataset[self._chunked_indices[i]]
+                        _, data = _grad_local_value_rotated(
+                            state._apply_fun,
+                            state.parameters,
+                            state.model_state,
+                            chunk_data.sigma_p,
+                            chunk_data.mels,
+                            chunk_data.secs,
+                        )
+                        coeff = len(chunk_data) / len(self.dataset)
+                        # chunking: accumulate
+                        self._control_variate_expectation = jax.tree_util.tree_map(
+                            lambda x, y: x + coeff * y,
+                            self._control_variate_expectation,
+                            data,
+                        )
+
+                else:
+                    _, self._control_variate_expectation = _grad_local_value_rotated(
+                        state._apply_fun,
+                        state.parameters,
+                        state.model_state,
+                        self.dataset.sigma_p,
+                        self.dataset.mels,
+                        self.dataset.secs,
+                    )
+                self._control_variate_params = state.parameters
+
+            # it's the graident evaluated at an earlier point
+            _, self._grad_pos_cv = _grad_local_value_rotated(
+                state._apply_fun,
+                self._control_variate_params,
+                state.model_state,
+                self._batch_data.sigma_p,
+                self._batch_data.mels,
+                self._batch_data.secs,
+            )
+
+            # gather gradient
+            # grad <- grad - grad_cv + E[grad_cv]
+            self._grad_pos = jax.tree_util.tree_map(
+                lambda x, y, Ey: x - y + Ey,
+                self._grad_pos,
+                self._grad_pos_cv,
+                self._control_variate_expectation,
+            )
 
         # compose neg and pos gradient
         self._grad_neg = jax.tree.map(lambda x: jnp.zeros_like(x), self._grad_pos)
